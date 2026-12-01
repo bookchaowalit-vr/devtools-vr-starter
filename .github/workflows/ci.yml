@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, review/estate-node24-actions-ci]
   pull_request:
     branches: [main]
 
