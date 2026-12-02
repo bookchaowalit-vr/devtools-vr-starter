@@ -47,13 +47,44 @@ Production: <https://devtools-vr-starter.vercel.app/> (Vercel project
 Quest Browser and press **Enter VR**; on desktop it shows the inline preview,
 and `?emulate=quest3` runs the emulated headset.
 
-The project is not Git-connected: deploy with
-`vercel deploy --prod --scope chaowalit-greepokes-projects` from a clean
-`main` after CI is green and the UI review sign-off is recorded. The team is
-on the free plan (100 deployments per rolling 24 h, shared), so count recent
-deployments first. Rollback: `vercel promote <previous deployment URL>`.
-`.vercelignore` keeps `.env*` (where `vercel link` writes an OIDC token) out
-of uploads.
+### Release
+
+Build from a clean checkout of the approved `main` commit after CI and UI review
+pass. Use the project's Node major version and the committed lockfile. The
+build writes `/release.json` with the full commit SHA and the SHA-256 of every
+other file in `dist`. Vercel requires a full SHA at build time and serves the
+manifest with `Cache-Control: no-store`.
+
+```bash
+sha="$(git rev-parse HEAD)" &&
+npm ci &&
+WEBXR_RELEASE_COMMIT="$sha" npm run build:release &&
+candidate="$(vercel deploy --prod --skip-domain --scope chaowalit-greepokes-projects \
+  --build-env "WEBXR_RELEASE_COMMIT=$sha")"
+```
+
+The project is deployed through the CLI. Check the team's shared deployment quota
+before staging. Load a Deployment Protection automation
+secret as `VERCEL_AUTOMATION_BYPASS_SECRET` in the release operator's shell to
+verify the generated deployment URL. The verifier compares the manifest, the
+HTML at `/` and every listed asset to the local build.
+
+```bash
+npm run verify:release -- "$sha" "${candidate:?stage a deployment first}"
+```
+
+Record the Quest 2 performance and comfort results on this candidate using an
+authorized Vercel session on the headset. Promote after those checks pass.
+
+```bash
+npm run verify:release -- "$sha" "${candidate:?stage a deployment first}" &&
+vercel promote "$candidate" --scope chaowalit-greepokes-projects &&
+npm run verify:release -- "$sha" https://devtools-vr-starter.vercel.app/
+```
+
+Keep the previous deployment URL and commit with the release record so they can
+be used for rollback. `vercel promote <previous deployment URL>` restores that
+deployment. `.vercelignore` excludes local `.env*` files from uploads.
 
 ## Local development
 
@@ -85,8 +116,9 @@ GitHub Actions on every push and pull request to `main`:
 
 - `web` — shared `ci-node.yml` (platform-ci-workflows v1.5.11): install,
   typecheck, unit tests (required), production build
-- `xr-smoke` — Playwright in headless Chromium against the production build,
-  inline and with the emulated Quest 3
+- `xr-smoke` — verifies the production build against the checked-out commit,
+  then runs Playwright in headless Chromium against that build, inline and with
+  the emulated Quest 3
 - `security` — shared security workflow: gitleaks, Semgrep, OSV-Scanner, Trivy
 
 CI cannot run a real headset. Before a release, record a run on the floor

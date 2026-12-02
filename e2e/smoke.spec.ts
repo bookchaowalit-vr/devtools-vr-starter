@@ -1,4 +1,22 @@
+import { createHash } from "node:crypto";
 import { expect, test } from "@playwright/test";
+
+test("the release manifest identifies the files served by the production build", async ({ request }) => {
+  const response = await request.get("/release.json");
+  expect(response.ok()).toBe(true);
+  expect(response.headers()["content-type"]).toContain("application/json");
+  const release = await response.json() as { commit: string | null; sha256: Record<string, string> };
+  expect(release.commit).toBe(process.env.WEBXR_RELEASE_COMMIT ?? null);
+  expect(release.sha256["index.html"]).toMatch(/^[a-f0-9]{64}$/);
+  expect(Object.keys(release.sha256).some((file) => file.endsWith(".js"))).toBe(true);
+
+  for (const [file, digest] of Object.entries(release.sha256)) {
+    const url = file === "index.html" ? "/" : `/${file.split("/").map(encodeURIComponent).join("/")}`;
+    const asset = await request.get(url);
+    expect(asset.ok(), url).toBe(true);
+    expect(createHash("sha256").update(await asset.body()).digest("hex"), url).toBe(digest);
+  }
+});
 
 test("inline preview renders and explains why VR is unavailable", async ({ page }) => {
   const errors: string[] = [];
