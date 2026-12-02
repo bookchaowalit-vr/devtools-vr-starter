@@ -10,7 +10,9 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/release.mjs write",
+    "build:release": "npm run build && npm run verify:release",
+    "verify:release": "node scripts/release.mjs verify",
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
