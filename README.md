@@ -54,7 +54,8 @@ Build from a clean checkout of the approved `main` commit after CI and UI review
 pass. Use the project's Node major version and the committed lockfile. The
 build writes `/release.json` with the full commit SHA and the SHA-256 of every
 other file in `dist`. Vercel requires a full SHA at build time and serves the
-manifest with `Cache-Control: no-store`.
+manifest with `Cache-Control: no-store`. When Git metadata is available, the
+release build verifies the checkout is clean and its HEAD matches the SHA.
 
 ```bash
 sha="$(git rev-parse HEAD)" &&

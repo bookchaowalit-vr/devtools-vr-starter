@@ -1,15 +1,28 @@
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const outputDir = fileURLToPath(new URL("../dist/", import.meta.url));
+const projectDir = fileURLToPath(new URL("../", import.meta.url));
+const outputDir = join(projectDir, "dist");
 const manifestFile = "release.json";
 const manifestPath = join(outputDir, manifestFile);
 const gitCommit = /^[0-9a-f]{40}$/;
 
 function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
+}
+
+function verifyCheckout(commit) {
+  // The Vercel CLI uploads the source tree without Git metadata.
+  if (!existsSync(join(projectDir, ".git"))) return;
+  const git = { cwd: projectDir, encoding: "utf8" };
+  const head = execFileSync("git", ["rev-parse", "HEAD"], git).trim();
+  const status = execFileSync("git", ["status", "--porcelain=v1"], git);
+  if (head !== commit || status) {
+    throw new Error("Build the release from a clean checkout of WEBXR_RELEASE_COMMIT.");
+  }
 }
 
 function describeBuild(commit) {
@@ -42,8 +55,9 @@ async function readServedFile(base, pathname) {
 
 const [command, requestedCommit = process.env.WEBXR_RELEASE_COMMIT, deploymentUrl] = process.argv.slice(2);
 if (command === "write") {
-  if (requestedCommit !== undefined && !gitCommit.test(requestedCommit)) {
-    throw new Error("WEBXR_RELEASE_COMMIT must be a full Git commit SHA.");
+  if (requestedCommit !== undefined) {
+    if (!gitCommit.test(requestedCommit)) throw new Error("WEBXR_RELEASE_COMMIT must be a full Git commit SHA.");
+    verifyCheckout(requestedCommit);
   }
   const manifest = describeBuild(requestedCommit ?? null);
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
