@@ -2,7 +2,15 @@ import "./style.css";
 import type { ComfortSettings } from "./comfort";
 import { browserStorage, loadComfort, sanitizeComfort, saveComfort } from "./comfort-settings";
 import { createScene } from "./scene";
-import { BUTTON_LABEL, describeXrError, detectXr, emulationTarget, emulatorUrl, headsetUrl } from "./xr-support";
+import {
+  BUTTON_LABEL,
+  describeXrError,
+  detectXr,
+  emulationTarget,
+  emulatorUrl,
+  headsetUrl,
+  previewStatus,
+} from "./xr-support";
 
 const root = document.documentElement;
 
@@ -17,6 +25,7 @@ const button = byId("enter-vr", HTMLButtonElement);
 const statusLine = byId("xr-status", HTMLElement);
 const tryEmulator = byId("try-emulator", HTMLAnchorElement);
 const copyLink = byId("copy-link", HTMLButtonElement);
+const devicesNote = byId("xr-devices", HTMLElement);
 const comfortForm = byId("comfort-form", HTMLFormElement);
 
 function setStatus(text: string, tone: "info" | "error" = "info") {
@@ -64,6 +73,7 @@ function showNoHeadsetActions(emulated: boolean) {
     tryEmulator.hidden = false;
   }
   copyLink.hidden = false;
+  devicesNote.hidden = false;
   copyLink.addEventListener("click", async () => {
     const url = headsetUrl(location.href);
     try {
@@ -91,7 +101,8 @@ async function start() {
   if (availability === "supported") {
     setStatus(target ? "Emulated headset ready (no real VR on this device)." : "Headset ready.");
   } else {
-    setStatus("Showing the 3D preview. Drag or use the arrow keys to look around.");
+    // A phone or tablet has no mouse or arrow keys: say a finger drag looks around.
+    setStatus(previewStatus(window.matchMedia("(pointer: coarse)").matches));
     showNoHeadsetActions(target !== null);
   }
 

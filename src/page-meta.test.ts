@@ -27,6 +27,12 @@ describe('page metadata and footer links', () => {
     for (const name of ['snapAngleDeg', 'vignette', 'seated']) expect(html).toContain(`name="${name}"`);
   });
 
+  it('names the supported headset browser and links WebXR browser support', () => {
+    expect(html).toContain('id="xr-devices"');
+    expect(html).toContain('Meta Quest Browser');
+    expect(html).toContain('href="https://developer.mozilla.org/en-US/docs/Web/API/WebXR_Device_API"');
+  });
+
   it('does not list a font the page never loads', () => {
     const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
     expect(css).not.toContain('Noto Sans Thai');

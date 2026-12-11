@@ -11,7 +11,7 @@ import {
   rigHeightOffset,
   snapTurn,
 } from "./comfort";
-import { keyRotation } from "./inline-keys";
+import { isClick, keyRotation } from "./inline-keys";
 
 const PLAY_AREA: Bounds = { minX: -5, maxX: 5, minZ: -5, maxZ: 5 };
 const EYE_HEIGHT_INLINE = 1.6;
@@ -32,11 +32,12 @@ export function createScene(container: HTMLElement): StarterScene {
   container.appendChild(renderer.domElement);
   renderer.domElement.setAttribute(
     "aria-label",
-    "3D scene: a floor with one cube you can grab. Use the arrow keys to look around.",
+    "3D scene: a floor with one cube you can grab. Use the arrow keys to look around; click the cube to pick it up and the floor to move there.",
   );
   renderer.domElement.setAttribute("role", "img");
   // Focusable so the inline preview can be turned with the keyboard, not only by dragging.
   renderer.domElement.tabIndex = 0;
+  renderer.domElement.dataset.cube = "free";
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x10141c);
@@ -114,12 +115,14 @@ export function createScene(container: HTMLElement): StarterScene {
     controller.attach(cube);
     (cube.material as THREE.MeshStandardMaterial).emissive.setHex(0x332200);
     holder = controller;
+    renderer.domElement.dataset.cube = "held";
   }
 
   function release() {
     scene.attach(cube);
     (cube.material as THREE.MeshStandardMaterial).emissive.setHex(0x000000);
     holder = null;
+    renderer.domElement.dataset.cube = "free";
   }
 
   for (const index of [0, 1]) {
@@ -167,12 +170,15 @@ export function createScene(container: HTMLElement): StarterScene {
 
   function teleportTarget(controller: THREE.Object3D) {
     // Cast against everything solid: a ray that meets the pedestal or cube first must not land on the floor behind it.
-    const hit = castFrom(controller, [floor, pedestal, cube]);
-    if (!hit?.face || hit.object !== floor) return null;
     camera.getWorldPosition(headWorld);
+    return validFloorPoint(castFrom(controller, [floor, pedestal, cube]), headWorld);
+  }
+
+  function validFloorPoint(hit: THREE.Intersection | undefined, from: THREE.Vector3) {
+    if (!hit?.face || hit.object !== floor) return null;
     const normalY = hit.face.normal.clone().transformDirection(floor.matrixWorld).y;
     const target = { x: hit.point.x, y: hit.point.y, z: hit.point.z, normalY };
-    return isValidTeleportTarget(target, { x: headWorld.x, z: headWorld.z }, PLAY_AREA) ? hit.point : null;
+    return isValidTeleportTarget(target, { x: from.x, z: from.z }, PLAY_AREA) ? hit.point : null;
   }
 
   function teleportTo(point: THREE.Vector3) {
@@ -202,7 +208,55 @@ export function createScene(container: HTMLElement): StarterScene {
     inlineControls.update();
   });
 
+  // Inline preview: a click or tap (not a drag) does what the trigger does in VR.
+  // The camera stands in for the controller: it holds the cube, and moving re-centres the orbit on the floor point.
+  const canvas = renderer.domElement;
+  const pointer = new THREE.Vector2();
+  let pressedAt: { x: number; y: number } | null = null;
+  canvas.addEventListener("pointerdown", (event) => {
+    // A second finger means pinch or pan, never a tap.
+    pressedAt = event.isPrimary ? { x: event.clientX, y: event.clientY } : null;
+  });
+  canvas.addEventListener("pointercancel", () => {
+    pressedAt = null;
+  });
+  canvas.addEventListener("pointerup", (event) => {
+    const down = pressedAt;
+    pressedAt = null;
+    if (!down || !event.isPrimary || !inlineControls.enabled || renderer.xr.isPresenting) return;
+    if (!isClick(down, { x: event.clientX, y: event.clientY })) return;
+    const rect = canvas.getBoundingClientRect();
+    pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+    inlineSelect(pointer);
+  });
+
+  function inlineSelect(at: THREE.Vector2) {
+    if (holder === camera) {
+      release();
+      return;
+    }
+    rig.updateMatrixWorld(true);
+    raycaster.setFromCamera(at, camera);
+    const hit = raycaster.intersectObjects([floor, pedestal, cube], false)[0];
+    if (hit?.object === cube && holder === null) {
+      grab(camera);
+      return;
+    }
+    const point = validFloorPoint(hit, inlineControls.target);
+    if (!point) return;
+    const dx = point.x - inlineControls.target.x;
+    const dz = point.z - inlineControls.target.z;
+    camera.position.x += dx;
+    camera.position.z += dz;
+    inlineControls.target.x += dx;
+    inlineControls.target.z += dz;
+    inlineControls.update();
+    fadeUntil = performance.now() + FADE_MS;
+  }
+
   renderer.xr.addEventListener("sessionstart", () => {
+    // A cube carried in the preview must not ride into the headset view.
+    if (holder) release();
     camera.position.set(0, 0, 0);
     rig.position.set(0, rigHeightOffset(comfort), 2);
     rig.rotation.set(0, 0, 0);
@@ -216,6 +270,7 @@ export function createScene(container: HTMLElement): StarterScene {
     rig.position.set(0, 0, 0);
     rig.rotation.set(0, 0, 0);
     camera.position.set(0, EYE_HEIGHT_INLINE, 2.5);
+    inlineControls.target.set(0, 1, 0);
     inlineControls.enabled = true;
     inlineControls.update();
     turnState.clear();
