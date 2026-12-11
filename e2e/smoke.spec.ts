@@ -14,19 +14,19 @@ test("inline preview renders and explains why VR is unavailable", async ({ page 
   // It names where real VR works and links browser support.
   await expect(page.locator("#xr-devices")).toContainText("Meta Quest Browser");
   await expect(page.getByRole("link", { name: /Which browsers have WebXR/ })).toHaveAttribute("href", /developer\.mozilla\.org/);
-  await expect(page.getByRole("status")).toContainText("Click the cube");
+  await expect(page.getByRole("status")).toContainText("Click an object");
   expect(errors).toEqual([]);
 });
 
 test("a click on the cube picks it up and a second click drops it", async ({ page }) => {
   await page.goto("/");
   const canvas = page.locator("#stage canvas");
-  await expect(canvas).toHaveAttribute("data-cube", "free");
+  await expect(canvas).toHaveAttribute("data-holding", "none");
   // The orbit centres on the cube, so it sits in the middle of the preview.
   await canvas.click();
-  await expect(canvas).toHaveAttribute("data-cube", "held");
+  await expect(canvas).toHaveAttribute("data-holding", "cube");
   await canvas.click();
-  await expect(canvas).toHaveAttribute("data-cube", "free");
+  await expect(canvas).toHaveAttribute("data-holding", "none");
 });
 
 test.describe("on a phone", () => {
@@ -37,7 +37,7 @@ test.describe("on a phone", () => {
   test("the preview says to drag with a finger", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("status")).toContainText("Drag with a finger to look around");
-    await expect(page.getByRole("status")).toContainText("Tap the cube");
+    await expect(page.getByRole("status")).toContainText("Tap an object");
     await expect(page.getByRole("status")).not.toContainText("arrow keys");
   });
 });
@@ -45,11 +45,11 @@ test.describe("on a phone", () => {
 test("a touch on the preview switches the help to finger wording", async ({ page }) => {
   // A touch laptop used with a mouse starts with the mouse wording; the first touch on the scene changes it.
   await page.goto("/");
-  await expect(page.getByRole("status")).toContainText("Click the cube");
+  await expect(page.getByRole("status")).toContainText("Click an object");
   await page.locator("#stage canvas").dispatchEvent("pointerdown", { pointerType: "touch", isPrimary: true, bubbles: true });
   await expect(page.getByRole("status")).toContainText("Drag with a finger to look around");
   await page.locator("#stage canvas").dispatchEvent("pointerdown", { pointerType: "mouse", isPrimary: true, bubbles: true });
-  await expect(page.getByRole("status")).toContainText("Click the cube");
+  await expect(page.getByRole("status")).toContainText("Click an object");
 });
 
 test("comfort settings persist across reloads", async ({ page }) => {

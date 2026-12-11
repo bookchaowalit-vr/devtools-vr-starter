@@ -33,10 +33,10 @@ surface, `prefers-reduced-motion` honoured, 16 px side gutter, no horizontal scr
 | `--color-surface` | `#1a2030` | header and control bar |
 | `--color-text` | `#eef2f8` | body text |
 | `--color-muted` | `#b9c3d6` | secondary text |
-| `--color-accent` | `#f2a541` | primary button, grabbable object |
+| `--color-accent` | `#f2a541` | primary button, the cube |
 | `--color-accent-hover` | `#f6b862` | primary button hover |
 | `--color-accent-active` | `#e0932f` | primary button pressed |
-| `--color-focus` | `#7fd1ff` | focus ring, teleport marker, play-area edge |
+| `--color-focus` | `#7fd1ff` | focus ring, teleport marker, teleport spot rings, play-area edge |
 | `--color-error` | `#ff8a80` | error status text |
 
 ## Immersive session
@@ -48,5 +48,5 @@ not by the ADR-0007 checker:
 - 1 unit = 1 m; floor at y = 0 in `local-floor`
 - Teleport and snap turn (45° default; 30° or 90° from the comfort settings); smooth locomotion off; vignette on
 - The camera never moves without user input; teleports and session changes fade (150 ms)
-- Grabbable object within reach (~1 m height, 2 m ahead at session start)
+- Grabbable objects within reach (~1 m height, 2 m ahead at session start)
 - World-space colours reuse the shell tokens so the two surfaces read as one product
