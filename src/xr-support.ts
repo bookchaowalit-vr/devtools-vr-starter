@@ -24,6 +24,13 @@ export const BUTTON_LABEL: Record<XrAvailability, string> = {
   "no-webxr": "This browser has no WebXR",
 };
 
+/** Status line for the inline preview: how to look around, pick up the cube and move, for touch or mouse. */
+export function previewStatus(touch: boolean): string {
+  return touch
+    ? "Showing the 3D preview. Drag with a finger to look around. Tap the cube to pick it up, tap again to drop it, tap the floor to move there."
+    : "Showing the 3D preview. Drag or use the arrow keys to look around. Click the cube to pick it up, click again to drop it, click the floor to move there.";
+}
+
 /** Emulation is opt-in through ?emulate=quest3 (or quest2), for CI and desktop development. */
 export function emulationTarget(search: string): "quest2" | "quest3" | null {
   const value = new URLSearchParams(search).get("emulate");

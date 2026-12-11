@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { BUTTON_LABEL, describeXrError, detectXr, emulationTarget, emulatorUrl, headsetUrl } from "./xr-support";
+import {
+  BUTTON_LABEL,
+  describeXrError,
+  detectXr,
+  emulationTarget,
+  emulatorUrl,
+  headsetUrl,
+  previewStatus,
+} from "./xr-support";
 
 const xr = (result: boolean | Error) => ({
   isSessionSupported: async () => {
@@ -28,6 +36,20 @@ describe("detectXr", () => {
 
   it("has a label for every state", () => {
     expect(Object.keys(BUTTON_LABEL).sort()).toEqual(["insecure", "no-webxr", "supported", "unsupported"]);
+  });
+});
+
+describe("previewStatus", () => {
+  it("tells touch users to drag with a finger", () => {
+    expect(previewStatus(true)).toContain("Drag with a finger to look around");
+    expect(previewStatus(true)).toMatch(/Tap the cube/);
+    expect(previewStatus(true)).not.toContain("arrow keys");
+  });
+
+  it("tells mouse users about drag, arrow keys and clicks", () => {
+    expect(previewStatus(false)).toContain("arrow keys");
+    expect(previewStatus(false)).toMatch(/Click the cube/);
+    expect(previewStatus(false)).toContain("3D preview");
   });
 });
 

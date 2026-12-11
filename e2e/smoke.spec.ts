@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { devices, expect, test } from "@playwright/test";
 
 test("inline preview renders and explains why VR is unavailable", async ({ page }) => {
   const errors: string[] = [];
@@ -11,7 +11,33 @@ test("inline preview renders and explains why VR is unavailable", async ({ page 
   // With no headset there is still something to press, and it says it is emulated.
   await expect(page.getByRole("link", { name: "Try emulator" })).toHaveAttribute("href", /emulate=quest3/);
   await expect(page.getByRole("button", { name: "Copy Quest link" })).toBeEnabled();
+  // It names where real VR works and links browser support.
+  await expect(page.locator("#xr-devices")).toContainText("Meta Quest Browser");
+  await expect(page.getByRole("link", { name: /Which browsers have WebXR/ })).toHaveAttribute("href", /developer\.mozilla\.org/);
+  await expect(page.getByRole("status")).toContainText("Click the cube");
   expect(errors).toEqual([]);
+});
+
+test("a click on the cube picks it up and a second click drops it", async ({ page }) => {
+  await page.goto("/");
+  const canvas = page.locator("#stage canvas");
+  await expect(canvas).toHaveAttribute("data-cube", "free");
+  // The orbit centres on the cube, so it sits in the middle of the preview.
+  await canvas.click();
+  await expect(canvas).toHaveAttribute("data-cube", "held");
+  await canvas.click();
+  await expect(canvas).toHaveAttribute("data-cube", "free");
+});
+
+test.describe("on a phone", () => {
+  // Pixel 7 without its browser type: a describe group cannot switch browsers, and Chromium is what CI installs.
+  const { defaultBrowserType: _browser, ...pixel } = devices["Pixel 7"];
+  test.use(pixel);
+
+  test("the preview says to drag with a finger", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("status")).toContainText("Drag with a finger to look around");
+  });
 });
 
 test("comfort settings persist across reloads", async ({ page }) => {

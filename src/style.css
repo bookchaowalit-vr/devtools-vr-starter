@@ -243,6 +243,13 @@ button:disabled {
   font-size: 0.875rem;
 }
 
+.devices a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-text);
+}
+
 .site-links {
   display: flex;
   flex-wrap: wrap;
