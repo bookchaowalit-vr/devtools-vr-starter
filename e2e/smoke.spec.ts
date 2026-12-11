@@ -1,4 +1,31 @@
-import { devices, expect, test } from "@playwright/test";
+import { devices, expect, type Locator, test } from "@playwright/test";
+import * as THREE from "three";
+import { GRABBABLES, OBJECT_SIZE, STAND, TELEPORT_SPOTS } from "../src/layout";
+
+// The preview camera as scene.ts sets it up: 70° field of view, eye at (0, 1.6, 2.5), orbiting (0, 1, 0).
+const START_EYE = new THREE.Vector3(0, 1.6, 2.5);
+const START_TARGET = new THREE.Vector3(0, 1, 0);
+
+/** Where a world point shows on the canvas, for a camera at `eye` looking at `target`; fails if it is off screen. */
+async function screenPoint(canvas: Locator, eye: THREE.Vector3, target: THREE.Vector3, world: THREE.Vector3) {
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("the canvas has no size");
+  const camera = new THREE.PerspectiveCamera(70, box.width / box.height, 0.05, 100);
+  camera.position.copy(eye);
+  camera.lookAt(target);
+  camera.updateMatrixWorld(true);
+  const ndc = world.clone().project(camera);
+  expect(Math.abs(ndc.x), "point is inside the canvas left to right").toBeLessThan(0.95);
+  expect(Math.abs(ndc.y), "point is inside the canvas top to bottom").toBeLessThan(0.95);
+  return { x: ((ndc.x + 1) / 2) * box.width, y: ((1 - ndc.y) / 2) * box.height };
+}
+
+/** Middle of a grabbable object as it rests on its stand. */
+function objectCentre(name: string) {
+  const spec = GRABBABLES.find((object) => object.name === name);
+  if (!spec) throw new Error(`no grabbable named ${name}`);
+  return new THREE.Vector3(spec.x, STAND.height + OBJECT_SIZE / 2, spec.z);
+}
 
 test("inline preview renders and explains why VR is unavailable", async ({ page }) => {
   const errors: string[] = [];
@@ -18,15 +45,37 @@ test("inline preview renders and explains why VR is unavailable", async ({ page 
   expect(errors).toEqual([]);
 });
 
-test("a click on the cube picks it up and a second click drops it", async ({ page }) => {
+for (const { name } of GRABBABLES) {
+  test(`a click on the ${name} picks it up and a second click drops it`, async ({ page }) => {
+    await page.goto("/");
+    const canvas = page.locator("#stage canvas");
+    await expect(canvas).toHaveAttribute("data-holding", "none");
+    await canvas.click({ position: await screenPoint(canvas, START_EYE, START_TARGET, objectCentre(name)) });
+    await expect(canvas).toHaveAttribute("data-holding", name);
+    // A held object follows the view; any click drops it.
+    await canvas.click();
+    await expect(canvas).toHaveAttribute("data-holding", "none");
+  });
+}
+
+test("a click on a teleport ring moves the player there", async ({ page }) => {
   await page.goto("/");
   const canvas = page.locator("#stage canvas");
+  // The ring at front right (1.5, -2.6). Click its left edge: from the start view its middle sits just behind the can's stand.
+  const spot = TELEPORT_SPOTS.find((ring) => ring.x > 0 && ring.z < 0);
+  if (!spot) throw new Error("no teleport ring at front right");
+  const onRing = new THREE.Vector3(spot.x - 0.31, 0, spot.z);
+  await canvas.click({ position: await screenPoint(canvas, START_EYE, START_TARGET, onRing) });
   await expect(canvas).toHaveAttribute("data-holding", "none");
-  // The orbit centres on the cube, so it sits in the middle of the preview.
-  await canvas.click();
-  await expect(canvas).toHaveAttribute("data-holding", "cube");
-  await canvas.click();
-  await expect(canvas).toHaveAttribute("data-holding", "none");
+  // The view moved by the same step: the can is now where the new view puts it, far from where it was.
+  const step = new THREE.Vector3(onRing.x - START_TARGET.x, 0, onRing.z - START_TARGET.z);
+  const eye = START_EYE.clone().add(step);
+  const target = START_TARGET.clone().add(step);
+  const before = await screenPoint(canvas, START_EYE, START_TARGET, objectCentre("can"));
+  const after = await screenPoint(canvas, eye, target, objectCentre("can"));
+  expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeGreaterThan(150);
+  await canvas.click({ position: after });
+  await expect(canvas).toHaveAttribute("data-holding", "can");
 });
 
 test.describe("on a phone", () => {
