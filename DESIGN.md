@@ -2,12 +2,15 @@
 
 Two surfaces, two rule sets (ADR-0012 D-9).
 
-**Identity (2D chrome, 2026-12-11):** a holodeck console — deep indigo bars, cyan linework, a cyan
-perspective floor grid fading into the header, and headset-HUD corner brackets framing the 3D preview
-(`.stage::after`, drawn over the canvas with `pointer-events: none`, so clicks still reach the scene).
-Titles, buttons and labels use **Oxanium** (self-hosted from `@fontsource-variable/oxanium`, OFL, bundled
-by Vite, no third-party request); body text stays `system-ui`. Square HUD-plate buttons. The 3D scene's
-own colours are unchanged.
+**Identity (2D chrome, round 2, 2026-12-11):** a headset bay. Graphite casing, infrared orange for actions
+(the colour tracking LEDs show under a camera), lime focus ring. A visor logo (inline SVG, `aria-hidden`) sits
+beside the title; the header carries a faint constellation of tracking LEDs; buttons are pills like a headset's
+system menu; the 3D preview is framed by a dashed **guardian boundary** (`.stage::after`, `pointer-events: none`,
+so clicks still reach the scene). From 1024 px the header is a side panel left of the scene and the controls sit
+under the scene; phones keep the stacked order. Titles, buttons and labels use **Oxanium** (self-hosted from
+`@fontsource-variable/oxanium`, OFL); body text stays `system-ui`. The 3D scene's own colours are unchanged.
+Round 1 (indigo, cyan perspective grid, HUD corner brackets) was replaced because it read as a stock holodeck
+with no logo.
 
 ## 2D shell (landing bar, Enter VR button, status line)
 
@@ -37,17 +40,17 @@ surface, `prefers-reduced-motion` honoured, 16 px side gutter, no horizontal scr
 
 | Token | Value | Use |
 |---|---|---|
-| `--color-bg` | `#0d0b2a` | page background (deep indigo) |
-| `--color-surface` | `#17134a` | header and control bar |
-| `--color-text` | `#eef0ff` | body text (15.1:1 on surface, 16.9:1 on bg) |
-| `--color-muted` | `#bcc2f0` | secondary text (9.9:1 on surface; ≥ 3.6:1 even where it crosses a full-strength grid line, which the mask fades) |
-| `--color-accent` | `#5ce1f0` | primary button fill, secondary button edge and text (11.0:1 on surface), HUD brackets |
-| `--color-accent-text` | `#0a0826` | text on the cyan button (12.5:1) |
-| `--color-accent-hover` | `#8ef2fb` | primary button hover |
-| `--color-accent-active` | `#3cc7d8` | primary button pressed |
-| `--color-line` | `rgba(92,225,240,.32)` | header perspective grid (decoration) |
-| `--color-focus` | `#f2a541` | focus ring (8.3:1 on surface, 9.3:1 on bg) |
-| `--color-error` | `#ff8a80` | error status text (7.5:1 on surface) |
+| `--color-bg` | `#121417` | page background (graphite) |
+| `--color-surface` | `#1b1e23` | header panel and control bar |
+| `--color-text` | `#eef0f2` | body text (14.6:1 on surface, 16.2:1 on bg) |
+| `--color-muted` | `#b3bac2` | secondary text (8.5:1 on surface; the LED dots behind it are faint decoration) |
+| `--color-accent` | `#ff8a4c` | primary button fill, secondary button edge and text (7.2:1 on surface), logo, guardian line |
+| `--color-accent-text` | `#121417` | text on the orange button (7.9:1) |
+| `--color-accent-hover` | `#ffa673` | primary button hover |
+| `--color-accent-active` | `#f07535` | primary button pressed |
+| `--color-line` | `rgba(255,138,76,.32)` | header tracking-LED dots (decoration) |
+| `--color-focus` | `#c6f432` | focus ring (13.0:1 on surface, 14.4:1 on bg) |
+| `--color-error` | `#ff8a80` | error status text (7.3:1 on surface) |
 
 World-space colours are set in `scene.ts`/`layout.ts` and were not changed by the 2D restyle (scene
 background `#10141c`, teleport marker and rings `#7fd1ff`, the cube `#f2a541`).
