@@ -37,7 +37,19 @@ test.describe("on a phone", () => {
   test("the preview says to drag with a finger", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("status")).toContainText("Drag with a finger to look around");
+    await expect(page.getByRole("status")).toContainText("Tap the cube");
+    await expect(page.getByRole("status")).not.toContainText("arrow keys");
   });
+});
+
+test("a touch on the preview switches the help to finger wording", async ({ page }) => {
+  // A touch laptop used with a mouse starts with the mouse wording; the first touch on the scene changes it.
+  await page.goto("/");
+  await expect(page.getByRole("status")).toContainText("Click the cube");
+  await page.locator("#stage canvas").dispatchEvent("pointerdown", { pointerType: "touch", isPrimary: true, bubbles: true });
+  await expect(page.getByRole("status")).toContainText("Drag with a finger to look around");
+  await page.locator("#stage canvas").dispatchEvent("pointerdown", { pointerType: "mouse", isPrimary: true, bubbles: true });
+  await expect(page.getByRole("status")).toContainText("Click the cube");
 });
 
 test("comfort settings persist across reloads", async ({ page }) => {

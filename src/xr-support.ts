@@ -31,6 +31,23 @@ export function previewStatus(touch: boolean): string {
     : "Showing the 3D preview. Drag or use the arrow keys to look around. Click the cube to pick it up, click again to drop it, click the floor to move there.";
 }
 
+export interface PointerEnv {
+  /** matchMedia("(pointer: coarse)"): the main pointer is a finger. */
+  coarse: boolean;
+  /** matchMedia("(any-pointer: coarse)"): some pointer is a finger. */
+  anyCoarse: boolean;
+  /** matchMedia("(hover: none)"): the main pointer cannot hover. */
+  hoverNone: boolean;
+  maxTouchPoints: number;
+}
+
+/** True when the page should explain the preview for a finger rather than a mouse and keyboard. */
+export function prefersTouch(env: PointerEnv): boolean {
+  if (env.coarse) return true;
+  // Some phone browsers report a fine main pointer; a touch screen that cannot hover is still a phone or tablet.
+  return env.hoverNone && (env.anyCoarse || env.maxTouchPoints > 0);
+}
+
 /** Emulation is opt-in through ?emulate=quest3 (or quest2), for CI and desktop development. */
 export function emulationTarget(search: string): "quest2" | "quest3" | null {
   const value = new URLSearchParams(search).get("emulate");
