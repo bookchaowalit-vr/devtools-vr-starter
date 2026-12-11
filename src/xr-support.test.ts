@@ -6,6 +6,7 @@ import {
   emulationTarget,
   emulatorUrl,
   headsetUrl,
+  prefersTouch,
   previewStatus,
 } from "./xr-support";
 
@@ -50,6 +51,24 @@ describe("previewStatus", () => {
     expect(previewStatus(false)).toContain("arrow keys");
     expect(previewStatus(false)).toMatch(/Click the cube/);
     expect(previewStatus(false)).toContain("3D preview");
+  });
+});
+
+describe("prefersTouch", () => {
+  const desktop = { coarse: false, anyCoarse: false, hoverNone: false, maxTouchPoints: 0 };
+
+  it("uses the finger wording when the main pointer is coarse", () => {
+    expect(prefersTouch({ ...desktop, coarse: true, anyCoarse: true, hoverNone: true, maxTouchPoints: 5 })).toBe(true);
+  });
+
+  it("treats a touch screen that cannot hover as a phone even if the pointer reports fine", () => {
+    expect(prefersTouch({ ...desktop, hoverNone: true, maxTouchPoints: 5 })).toBe(true);
+    expect(prefersTouch({ ...desktop, hoverNone: true, anyCoarse: true })).toBe(true);
+  });
+
+  it("keeps the mouse wording on a desktop, even one with a touch screen and a mouse", () => {
+    expect(prefersTouch(desktop)).toBe(false);
+    expect(prefersTouch({ ...desktop, anyCoarse: true, maxTouchPoints: 10 })).toBe(false);
   });
 });
 

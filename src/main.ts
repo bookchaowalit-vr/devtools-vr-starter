@@ -9,6 +9,7 @@ import {
   emulationTarget,
   emulatorUrl,
   headsetUrl,
+  prefersTouch,
   previewStatus,
 } from "./xr-support";
 
@@ -85,6 +86,32 @@ function showNoHeadsetActions(emulated: boolean) {
   });
 }
 
+function touchFirst(): boolean {
+  return prefersTouch({
+    coarse: window.matchMedia("(pointer: coarse)").matches,
+    anyCoarse: window.matchMedia("(any-pointer: coarse)").matches,
+    hoverNone: window.matchMedia("(hover: none)").matches,
+    maxTouchPoints: navigator.maxTouchPoints,
+  });
+}
+
+/**
+ * Shows how to use the inline preview, worded for a finger or a mouse. The first
+ * press on the scene settles it: a touch switches to the finger wording, a mouse back.
+ */
+function showPreviewHelp() {
+  setStatus(previewStatus(touchFirst()));
+  const isHelp = () => statusLine.textContent === previewStatus(true) || statusLine.textContent === previewStatus(false);
+  stage.addEventListener("pointerdown", (event) => {
+    if (!isHelp()) return;
+    if (event.pointerType === "touch" || event.pointerType === "pen") setStatus(previewStatus(true));
+    else if (event.pointerType === "mouse") setStatus(previewStatus(false));
+  });
+  window.matchMedia("(pointer: coarse)").addEventListener("change", () => {
+    if (isHelp()) setStatus(previewStatus(touchFirst()));
+  });
+}
+
 async function start() {
   const target = emulationTarget(location.search);
   if (target) await installEmulator(target);
@@ -102,7 +129,7 @@ async function start() {
     setStatus(target ? "Emulated headset ready (no real VR on this device)." : "Headset ready.");
   } else {
     // A phone or tablet has no mouse or arrow keys: say a finger drag looks around.
-    setStatus(previewStatus(window.matchMedia("(pointer: coarse)").matches));
+    showPreviewHelp();
     showNoHeadsetActions(target !== null);
   }
 
