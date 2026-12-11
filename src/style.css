@@ -230,8 +230,9 @@ button:disabled {
 }
 
 .comfort-form input {
-  width: 20px;
-  height: 20px;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
   margin: 0;
   accent-color: var(--color-accent);
 }

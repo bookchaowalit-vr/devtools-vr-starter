@@ -12,7 +12,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
-    <a class="skip-link" href="#controls">Skip to VR controls</a>
+    <a class="skip-link" href="#stage">Skip to the VR scene</a>
     <header class="bar">
       <h1>VR Starter</h1>
       <p class="lede">A reference WebXR scene: grab, teleport and snap turn.</p>
@@ -21,7 +21,7 @@
         <p>Trigger on the cube to grab it, trigger on the floor to teleport, thumbstick left or right to snap turn.</p>
       </details>
     </header>
-    <main id="stage" class="stage"></main>
+    <main id="stage" class="stage" tabindex="-1"></main>
     <footer id="controls" class="bar controls">
       <div class="actions">
         <button id="enter-vr" type="button" disabled>Checking for VR…</button>
