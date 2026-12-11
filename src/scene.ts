@@ -1,9 +1,8 @@
-// three.js glue for the reference scene: floor, one grabbable object, teleport
-// and snap turn. Rules live in comfort.ts; keep this file thin.
+// three.js glue for the reference scene: floor, grabbable objects, teleport
+// and snap turn. Rules live in comfort.ts and layout.ts; keep this file thin.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import {
-  type Bounds,
   type ComfortSettings,
   DEFAULT_COMFORT,
   type SnapTurnState,
@@ -12,8 +11,7 @@ import {
   snapTurn,
 } from "./comfort";
 import { isClick, keyRotation } from "./inline-keys";
-
-const PLAY_AREA: Bounds = { minX: -5, maxX: 5, minZ: -5, maxZ: 5 };
+import { GRABBABLES, type GrabbableShape, OBJECT_SIZE, PLAY_AREA, STAND, TELEPORT_SPOTS } from "./layout";
 const EYE_HEIGHT_INLINE = 1.6;
 const FADE_MS = 150;
 
@@ -32,12 +30,13 @@ export function createScene(container: HTMLElement): StarterScene {
   container.appendChild(renderer.domElement);
   renderer.domElement.setAttribute(
     "aria-label",
-    "3D scene: a floor with one cube you can grab. Use the arrow keys to look around; click the cube to pick it up and the floor to move there.",
+    "3D scene: a floor with four objects you can grab (a cube, a ball, a can and a cone), each on a stand. Use the arrow keys to look around; click an object to pick it up and the floor to move there.",
   );
   renderer.domElement.setAttribute("role", "img");
   // Focusable so the inline preview can be turned with the keyboard, not only by dragging.
   renderer.domElement.tabIndex = 0;
-  renderer.domElement.dataset.cube = "free";
+  // Name of the object being held, or "none" (read by the browser tests).
+  renderer.domElement.dataset.holding = "none";
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x10141c);
@@ -75,20 +74,36 @@ export function createScene(container: HTMLElement): StarterScene {
   );
   scene.add(edge);
 
-  const pedestal = new THREE.Mesh(
-    new THREE.BoxGeometry(0.5, 0.9, 0.5),
-    new THREE.MeshStandardMaterial({ color: 0x4a5670 }),
-  );
-  pedestal.position.set(0, 0.45, 0);
-  scene.add(pedestal);
+  // Faint rings mark good teleport spots (any open floor inside the edge works). Not raycast targets.
+  const spotGeometry = new THREE.RingGeometry(0.28, 0.34, 40).rotateX(-Math.PI / 2);
+  const spotMaterial = new THREE.MeshBasicMaterial({ color: 0x7fd1ff, transparent: true, opacity: 0.4, depthWrite: false });
+  for (const spot of TELEPORT_SPOTS) {
+    const ring = new THREE.Mesh(spotGeometry, spotMaterial);
+    ring.position.set(spot.x, 0.006, spot.z);
+    scene.add(ring);
+  }
 
-  const cube = new THREE.Mesh(
-    new THREE.BoxGeometry(0.2, 0.2, 0.2),
-    new THREE.MeshStandardMaterial({ color: 0xf2a541, emissive: 0x000000 }),
-  );
-  cube.position.set(0, 1.0, 0);
-  cube.name = "grabbable";
-  scene.add(cube);
+  // Each grabbable object rests on its own stand; all of them share one stand geometry and material.
+  const standGeometry = new THREE.BoxGeometry(STAND.width, STAND.height, STAND.width);
+  const standMaterial = new THREE.MeshStandardMaterial({ color: 0x4a5670 });
+  const stands: THREE.Mesh[] = [];
+  const grabbables: THREE.Mesh[] = [];
+  for (const spec of GRABBABLES) {
+    const stand = new THREE.Mesh(standGeometry, standMaterial);
+    stand.position.set(spec.x, STAND.height / 2, spec.z);
+    scene.add(stand);
+    stands.push(stand);
+    const object = new THREE.Mesh(
+      objectGeometry(spec.shape),
+      new THREE.MeshStandardMaterial({ color: spec.color, emissive: 0x000000 }),
+    );
+    object.position.set(spec.x, STAND.height + OBJECT_SIZE / 2, spec.z);
+    object.name = spec.name;
+    scene.add(object);
+    grabbables.push(object);
+  }
+  // Everything a ray can meet: a ray that meets a stand or object first must not reach what is behind it.
+  const solids: THREE.Object3D[] = [floor, ...stands, ...grabbables];
 
   // One teleport marker per controller, so each hand shows where it points.
   const markerGeometry = new THREE.RingGeometry(0.18, 0.24, 32).rotateX(-Math.PI / 2);
@@ -110,19 +125,28 @@ export function createScene(container: HTMLElement): StarterScene {
   const headWorld = new THREE.Vector3();
   const controllers: THREE.XRTargetRaySpace[] = [];
   let holder: THREE.Object3D | null = null;
+  let held: THREE.Mesh | null = null;
 
-  function grab(controller: THREE.Object3D) {
-    controller.attach(cube);
-    (cube.material as THREE.MeshStandardMaterial).emissive.setHex(0x332200);
+  function grabbableHit(hit: THREE.Intersection | undefined) {
+    return grabbables.find((object) => object === hit?.object) ?? null;
+  }
+
+  function grab(controller: THREE.Object3D, object: THREE.Mesh) {
+    controller.attach(object);
+    (object.material as THREE.MeshStandardMaterial).emissive.setHex(0x332200);
     holder = controller;
-    renderer.domElement.dataset.cube = "held";
+    held = object;
+    renderer.domElement.dataset.holding = object.name;
   }
 
   function release() {
-    scene.attach(cube);
-    (cube.material as THREE.MeshStandardMaterial).emissive.setHex(0x000000);
+    if (held) {
+      scene.attach(held);
+      (held.material as THREE.MeshStandardMaterial).emissive.setHex(0x000000);
+    }
     holder = null;
-    renderer.domElement.dataset.cube = "free";
+    held = null;
+    renderer.domElement.dataset.holding = "none";
   }
 
   for (const index of [0, 1]) {
@@ -141,14 +165,14 @@ export function createScene(container: HTMLElement): StarterScene {
     controller.userData.marker = marker;
 
     controller.addEventListener("selectstart", () => {
-      // Only one hand holds the cube at a time; the other hand keeps teleporting.
-      // The cube must be the first thing the ray meets, so it cannot be grabbed through the pedestal.
-      if (holder === null && controller.visible && castFrom(controller, [floor, pedestal, cube])?.object === cube) {
-        grab(controller);
-      }
+      // Only one hand holds an object at a time; the other hand keeps teleporting.
+      // The object must be the first thing the ray meets, so it cannot be grabbed through a stand.
+      if (holder !== null || !controller.visible) return;
+      const object = grabbableHit(castFrom(controller, solids));
+      if (object) grab(controller, object);
     });
     // selectend also fires when the action is cancelled (tracking lost, input removed),
-    // so it only releases the cube; a teleport needs a completed select.
+    // so it only releases the object; a teleport needs a completed select.
     controller.addEventListener("selectend", () => {
       if (holder === controller) release();
     });
@@ -169,9 +193,9 @@ export function createScene(container: HTMLElement): StarterScene {
   }
 
   function teleportTarget(controller: THREE.Object3D) {
-    // Cast against everything solid: a ray that meets the pedestal or cube first must not land on the floor behind it.
+    // Cast against everything solid: a ray that meets a stand or object first must not land on the floor behind it.
     camera.getWorldPosition(headWorld);
-    return validFloorPoint(castFrom(controller, [floor, pedestal, cube]), headWorld);
+    return validFloorPoint(castFrom(controller, solids), headWorld);
   }
 
   function validFloorPoint(hit: THREE.Intersection | undefined, from: THREE.Vector3) {
@@ -209,7 +233,7 @@ export function createScene(container: HTMLElement): StarterScene {
   });
 
   // Inline preview: a click or tap (not a drag) does what the trigger does in VR.
-  // The camera stands in for the controller: it holds the cube, and moving re-centres the orbit on the floor point.
+  // The camera stands in for the controller: it holds the object, and moving re-centres the orbit on the floor point.
   const canvas = renderer.domElement;
   const pointer = new THREE.Vector2();
   let pressedAt: { x: number; y: number } | null = null;
@@ -237,9 +261,10 @@ export function createScene(container: HTMLElement): StarterScene {
     }
     rig.updateMatrixWorld(true);
     raycaster.setFromCamera(at, camera);
-    const hit = raycaster.intersectObjects([floor, pedestal, cube], false)[0];
-    if (hit?.object === cube && holder === null) {
-      grab(camera);
+    const hit = raycaster.intersectObjects(solids, false)[0];
+    const object = grabbableHit(hit);
+    if (object && holder === null) {
+      grab(camera, object);
       return;
     }
     const point = validFloorPoint(hit, inlineControls.target);
@@ -255,7 +280,7 @@ export function createScene(container: HTMLElement): StarterScene {
   }
 
   renderer.xr.addEventListener("sessionstart", () => {
-    // A cube carried in the preview must not ride into the headset view.
+    // An object carried in the preview must not ride into the headset view.
     if (holder) release();
     camera.position.set(0, 0, 0);
     rig.position.set(0, rigHeightOffset(comfort), 2);
@@ -264,7 +289,7 @@ export function createScene(container: HTMLElement): StarterScene {
     fadeUntil = performance.now() + FADE_MS;
   });
   renderer.xr.addEventListener("sessionend", () => {
-    // A cube held when the session ends would stay attached to a controller that no longer moves.
+    // An object held when the session ends would stay attached to a controller that no longer moves.
     if (holder) release();
     for (const controller of controllers) controller.userData.marker.visible = false;
     rig.position.set(0, 0, 0);
@@ -313,4 +338,19 @@ export function createScene(container: HTMLElement): StarterScene {
       comfort = { ...settings };
     },
   };
+}
+
+/** Low-poly shapes (Quest 2 budget): each object is about OBJECT_SIZE across. */
+function objectGeometry(shape: GrabbableShape): THREE.BufferGeometry {
+  const half = OBJECT_SIZE / 2;
+  switch (shape) {
+    case "box":
+      return new THREE.BoxGeometry(OBJECT_SIZE, OBJECT_SIZE, OBJECT_SIZE);
+    case "sphere":
+      return new THREE.SphereGeometry(half, 20, 12);
+    case "cylinder":
+      return new THREE.CylinderGeometry(half * 0.8, half * 0.8, OBJECT_SIZE, 20);
+    case "cone":
+      return new THREE.ConeGeometry(half, OBJECT_SIZE, 20);
+  }
 }

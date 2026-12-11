@@ -24,11 +24,11 @@ export const BUTTON_LABEL: Record<XrAvailability, string> = {
   "no-webxr": "This browser has no WebXR",
 };
 
-/** Status line for the inline preview: how to look around, pick up the cube and move, for touch or mouse. */
+/** Status line for the inline preview: how to look around, pick up an object and move, for touch or mouse. */
 export function previewStatus(touch: boolean): string {
   return touch
-    ? "Showing the 3D preview. Drag with a finger to look around. Tap the cube to pick it up, tap again to drop it, tap the floor to move there."
-    : "Showing the 3D preview. Drag or use the arrow keys to look around. Click the cube to pick it up, click again to drop it, click the floor to move there.";
+    ? "Showing the 3D preview. Drag with a finger to look around. Tap an object to pick it up, tap again to drop it, tap the floor to move there (the rings mark good spots)."
+    : "Showing the 3D preview. Drag or use the arrow keys to look around. Click an object to pick it up, click again to drop it, click the floor to move there (the rings mark good spots).";
 }
 
 export interface PointerEnv {

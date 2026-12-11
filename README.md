@@ -8,8 +8,9 @@ Start every new VR app from this repository.
 
 ## What the scene shows
 
-- A floor, a pedestal and one cube you can grab (trigger on the cube)
-- Teleport (trigger on the floor) with a target marker and a short fade
+- A floor and four objects you can grab (a cube, a ball, a can and a cone), each on its own stand (trigger on an object)
+- Teleport (trigger on the floor) with a target marker and a short fade; faint rings mark good spots
+  (`src/layout.ts`, checked against the teleport rules in its test)
 - Snap turn (thumbstick left/right, 45°), one turn per push
 - An inline 3D preview with mouse/touch orbit and arrow keys when there is no headset
 - An Enter VR button that says why VR is unavailable (no WebXR, no HTTPS, no headset),
