@@ -1,17 +1,21 @@
 /* 2D shell only (ADR-0007 floor). The immersive session is covered by the comfort checklist. */
 :root {
-  --color-bg: #10141c;
-  --color-surface: #1a2030;
-  --color-text: #eef2f8;
-  --color-muted: #b9c3d6;
-  --color-accent: #f2a541;
-  --color-accent-text: #1a1206;
-  --color-focus: #7fd1ff;
+  /* Holodeck (2026-12-11, DESIGN.md): deep indigo chrome, cyan linework, HUD corner brackets around the scene. */
+  --color-bg: #0d0b2a;
+  --color-surface: #17134a;
+  --color-text: #eef0ff;
+  --color-muted: #bcc2f0;
+  --color-accent: #5ce1f0;
+  --color-accent-text: #0a0826;
+  --color-focus: #f2a541;
   --color-error: #ff8a80;
-  --color-accent-hover: #f6b862;
-  --color-accent-active: #e0932f;
-  /* English-only page: no Thai webfont is loaded, so none is listed (add a self-hosted one if Thai copy lands). */
+  --color-accent-hover: #8ef2fb;
+  --color-accent-active: #3cc7d8;
+  --color-line: rgba(92, 225, 240, 0.32);
+  /* English-only page: no Thai webfont is loaded, so none is listed (add a self-hosted one if Thai copy lands).
+     Oxanium (self-hosted from @fontsource-variable/oxanium, OFL) sets the title, buttons and labels; body text stays system-ui. */
   --font-sans: system-ui, "Noto Sans", sans-serif;
+  --font-hud: "Oxanium Variable", system-ui, sans-serif;
   color-scheme: dark;
 }
 
@@ -159,12 +163,12 @@ button.secondary {
 
 .secondary:hover,
 button.secondary:not(:disabled):hover {
-  background: rgba(242, 165, 65, 0.14);
+  background: rgba(92, 225, 240, 0.14);
 }
 
 .secondary:active,
 button.secondary:not(:disabled):active {
-  background: rgba(242, 165, 65, 0.24);
+  background: rgba(92, 225, 240, 0.24);
 }
 
 .secondary[hidden] {
@@ -172,7 +176,7 @@ button.secondary:not(:disabled):active {
 }
 
 button:disabled {
-  background: #3a4458;
+  background: #2c2866;
   color: var(--color-text);
   cursor: not-allowed;
 }
@@ -297,6 +301,92 @@ button:disabled {
 
   .status {
     font-size: 0.9375rem;
+  }
+}
+
+/* Holodeck chrome ------------------------------------------------------------------------------------------ */
+h1,
+details > summary,
+button,
+.secondary,
+.skip-link,
+.comfort-form legend {
+  font-family: var(--font-hud);
+  letter-spacing: 0.02em;
+}
+
+h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The header carries a cyan perspective grid, a floor running away to the horizon, faded under the text. */
+header.bar {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-bottom: 1px solid var(--color-accent);
+}
+
+header.bar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -50%;
+  right: -50%;
+  bottom: 0;
+  height: 240px;
+  background:
+    repeating-linear-gradient(90deg, var(--color-line) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(0deg, var(--color-line) 0 1px, transparent 1px 24px);
+  transform: perspective(300px) rotateX(68deg);
+  transform-origin: bottom center;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 90%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 90%);
+  pointer-events: none;
+}
+
+.controls {
+  border-top: 1px solid var(--color-accent);
+}
+
+/* Buttons are square HUD plates. */
+button,
+.secondary,
+button.secondary,
+.skip-link {
+  border-radius: 2px;
+}
+
+button:disabled {
+  border: 1px dashed var(--color-muted);
+}
+
+/* Signature: headset-HUD corner brackets framing the 3D preview. Drawn over the canvas but never catch a click. */
+.stage::after {
+  --hud: var(--color-accent);
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 12px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--hud), var(--hud)) top left / 28px 2px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) top left / 2px 28px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) top right / 28px 2px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) top right / 2px 28px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) bottom left / 28px 2px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) bottom left / 2px 28px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) bottom right / 28px 2px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) bottom right / 2px 28px no-repeat;
+}
+
+@media (forced-colors: active) {
+  .stage::after {
+    --hud: CanvasText;
+    forced-color-adjust: none;
   }
 }
 

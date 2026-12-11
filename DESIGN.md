@@ -2,6 +2,13 @@
 
 Two surfaces, two rule sets (ADR-0012 D-9).
 
+**Identity (2D chrome, 2026-12-11):** a holodeck console — deep indigo bars, cyan linework, a cyan
+perspective floor grid fading into the header, and headset-HUD corner brackets framing the 3D preview
+(`.stage::after`, drawn over the canvas with `pointer-events: none`, so clicks still reach the scene).
+Titles, buttons and labels use **Oxanium** (self-hosted from `@fontsource-variable/oxanium`, OFL, bundled
+by Vite, no third-party request); body text stays `system-ui`. Square HUD-plate buttons. The 3D scene's
+own colours are unchanged.
+
 ## 2D shell (landing bar, Enter VR button, status line)
 
 Follows the ADR-0007 design floor: `lang` set, visible focus ring
@@ -10,12 +17,13 @@ surface, `prefers-reduced-motion` honoured, 16 px side gutter, no horizontal scr
 375 px.
 
 - **Language and font:** the page is English (`lang="en"`), so the stack is
-  `system-ui, "Noto Sans", sans-serif`. Noto Sans Thai is not listed because it
+  `system-ui, "Noto Sans", sans-serif` for body text and Oxanium (`--font-hud`) for
+  the title, buttons and labels. Noto Sans Thai is not listed because it
   is not loaded; if Thai copy is added, self-host Noto Sans Thai and keep
   `line-height` ≥ 1.6.
 - **Consent banner:** checked 2026-11-19, not needed. The page sets no cookies
   and runs no analytics or third-party scripts (runtime dependencies are only
-  `three` and `iwer`). The comfort settings live in `localStorage` on the
+  `three`, `iwer` and the self-hosted Oxanium font files, which Vite bundles). The comfort settings live in `localStorage` on the
   device and never leave it. Add a banner before adding any analytics.
 - **No dead ends:** when Enter VR is disabled, the page offers "Try the
   emulated headset" (`?emulate=quest3`, labelled as emulated) and "Copy link
@@ -29,15 +37,20 @@ surface, `prefers-reduced-motion` honoured, 16 px side gutter, no horizontal scr
 
 | Token | Value | Use |
 |---|---|---|
-| `--color-bg` | `#10141c` | page and scene background |
-| `--color-surface` | `#1a2030` | header and control bar |
-| `--color-text` | `#eef2f8` | body text |
-| `--color-muted` | `#b9c3d6` | secondary text |
-| `--color-accent` | `#f2a541` | primary button, the cube |
-| `--color-accent-hover` | `#f6b862` | primary button hover |
-| `--color-accent-active` | `#e0932f` | primary button pressed |
-| `--color-focus` | `#7fd1ff` | focus ring, teleport marker, teleport spot rings, play-area edge |
-| `--color-error` | `#ff8a80` | error status text |
+| `--color-bg` | `#0d0b2a` | page background (deep indigo) |
+| `--color-surface` | `#17134a` | header and control bar |
+| `--color-text` | `#eef0ff` | body text (15.1:1 on surface, 16.9:1 on bg) |
+| `--color-muted` | `#bcc2f0` | secondary text (9.9:1 on surface; ≥ 3.6:1 even where it crosses a full-strength grid line, which the mask fades) |
+| `--color-accent` | `#5ce1f0` | primary button fill, secondary button edge and text (11.0:1 on surface), HUD brackets |
+| `--color-accent-text` | `#0a0826` | text on the cyan button (12.5:1) |
+| `--color-accent-hover` | `#8ef2fb` | primary button hover |
+| `--color-accent-active` | `#3cc7d8` | primary button pressed |
+| `--color-line` | `rgba(92,225,240,.32)` | header perspective grid (decoration) |
+| `--color-focus` | `#f2a541` | focus ring (8.3:1 on surface, 9.3:1 on bg) |
+| `--color-error` | `#ff8a80` | error status text (7.5:1 on surface) |
+
+World-space colours are set in `scene.ts`/`layout.ts` and were not changed by the 2D restyle (scene
+background `#10141c`, teleport marker and rings `#7fd1ff`, the cube `#f2a541`).
 
 ## Immersive session
 
