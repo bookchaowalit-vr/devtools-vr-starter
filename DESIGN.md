@@ -6,8 +6,7 @@ Two surfaces, two rule sets (ADR-0012 D-9).
 (the colour tracking LEDs show under a camera), lime focus ring. A visor logo (inline SVG, `aria-hidden`) sits
 beside the title; the header carries a faint constellation of tracking LEDs; buttons are pills like a headset's
 system menu; the 3D preview is framed by a dashed **guardian boundary** (`.stage::after`, `pointer-events: none`,
-so clicks still reach the scene). From 1024 px the header is a side panel left of the scene and the controls sit
-under the scene; phones keep the stacked order. Titles, buttons and labels use **Oxanium** (self-hosted from
+so clicks still reach the scene). The page keeps its stacked order (header, scene, controls) at every width. Titles, buttons and labels use **Oxanium** (self-hosted from
 `@fontsource-variable/oxanium`, OFL); body text stays `system-ui`. The 3D scene's own colours are unchanged.
 Round 1 (indigo, cyan perspective grid, HUD corner brackets) was replaced because it read as a stock holodeck
 with no logo.
@@ -43,12 +42,12 @@ surface, `prefers-reduced-motion` honoured, 16 px side gutter, no horizontal scr
 | `--color-bg` | `#121417` | page background (graphite) |
 | `--color-surface` | `#1b1e23` | header panel and control bar |
 | `--color-text` | `#eef0f2` | body text (14.6:1 on surface, 16.2:1 on bg) |
-| `--color-muted` | `#b3bac2` | secondary text (8.5:1 on surface; the LED dots behind it are faint decoration) |
+| `--color-muted` | `#b3bac2` | secondary text (8.5:1 on surface; 5.9:1 where an LED dot sits behind it) |
 | `--color-accent` | `#ff8a4c` | primary button fill, secondary button edge and text (7.2:1 on surface), logo, guardian line |
 | `--color-accent-text` | `#121417` | text on the orange button (7.9:1) |
 | `--color-accent-hover` | `#ffa673` | primary button hover |
 | `--color-accent-active` | `#f07535` | primary button pressed |
-| `--color-line` | `rgba(255,138,76,.32)` | header tracking-LED dots (decoration) |
+| `--color-line` | `rgba(255,138,76,.2)` | header tracking-LED dots (decoration, kept faint because text crosses them) |
 | `--color-focus` | `#c6f432` | focus ring (13.0:1 on surface, 14.4:1 on bg) |
 | `--color-error` | `#ff8a80` | error status text (7.3:1 on surface) |
 

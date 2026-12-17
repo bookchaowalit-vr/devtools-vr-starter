@@ -403,11 +403,12 @@ button:disabled {
    The reviewer read round 1 as indigo + cyan grid with no logo. The chrome is now a headset bay: graphite casing,
    infrared orange for actions (the colour of tracking LEDs under a camera), lime for focus, a visor logo beside the
    title, a constellation of tracking LEDs in the header, pill buttons like a headset's system menu, and a dashed
-   guardian boundary around the 3D preview instead of HUD brackets. From 1024px wide the header becomes a side
-   panel left of the scene, with the controls under the scene; phones keep the stacked order.
+   guardian boundary around the 3D preview instead of HUD brackets. The page keeps its stacked order (header, scene,
+   controls) at every width.
    Contrast (WCAG formula): --color-text on --color-surface 14.6, on --color-bg 16.2; --color-muted on surface 8.5;
    --color-accent-text on --color-accent 7.9; accent text on surface (secondary buttons) 7.2; focus lime on surface
-   13.0 and on bg 14.4; --color-error on surface 7.3. LEDs, boundary and logo are decoration (aria-hidden). */
+   13.0 and on bg 14.4; --color-error on surface 7.3. The LED dots sit behind the header text, so they stay
+   at 0.2 alpha: --color-muted over a dot is still 5.9. LEDs, boundary and logo are decoration (aria-hidden). */
 :root {
   --color-bg: #121417;
   --color-surface: #1b1e23;
@@ -418,7 +419,7 @@ button:disabled {
   --color-accent-hover: #ffa673;
   --color-accent-active: #f07535;
   --color-focus: #c6f432;
-  --color-line: rgba(255, 138, 76, 0.32);
+  --color-line: rgba(255, 138, 76, 0.2);
 }
 
 .brand {
@@ -453,7 +454,7 @@ header.bar::before {
   height: auto;
   background:
     radial-gradient(circle, var(--color-line) 0 3px, transparent 3.5px) 30px 18px / 64px 46px,
-    radial-gradient(circle, rgba(255, 138, 76, 0.55) 0 2px, transparent 2.5px) 6px 6px / 52px 38px;
+    radial-gradient(circle, var(--color-line) 0 2px, transparent 2.5px) 6px 6px / 52px 38px;
   transform: none;
   -webkit-mask-image: linear-gradient(to left, #000 0%, transparent 95%);
   mask-image: linear-gradient(to left, #000 0%, transparent 95%);
@@ -503,61 +504,5 @@ button:disabled {
 @media (forced-colors: active) {
   .stage::after {
     border-color: CanvasText;
-  }
-}
-
-/* From 1024px: the header is a side panel left of the scene; the controls sit under the scene. */
-@media (min-width: 1024px) {
-  body {
-    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
-    grid-template-rows: minmax(240px, 1fr) auto;
-  }
-
-  header.bar {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 28px 24px;
-    border-bottom: 0;
-    border-right: 2px solid var(--color-accent);
-  }
-
-  header.bar::before {
-    top: auto;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: auto;
-    height: 260px;
-    -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 95%);
-    mask-image: linear-gradient(to top, #000 0%, transparent 95%);
-  }
-
-  .brand {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-  }
-
-  .logo {
-    width: 72px;
-    height: 42px;
-  }
-
-  h1 {
-    font-size: 1.75rem;
-    line-height: 1.15;
-  }
-
-  .stage {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .controls {
-    grid-column: 2;
-    grid-row: 2;
   }
 }
