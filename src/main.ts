@@ -1,3 +1,4 @@
+import "@fontsource-variable/oxanium/wght.css";
 import "./style.css";
 import type { ComfortSettings } from "./comfort";
 import { browserStorage, loadComfort, sanitizeComfort, saveComfort } from "./comfort-settings";
