@@ -19,6 +19,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/oxanium": "5.3.1",
     "iwer": "2.7.0",
     "three": "0.186.1"
   },
