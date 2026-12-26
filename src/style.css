@@ -309,6 +309,7 @@ h1,
 details > summary,
 button,
 .secondary,
+button.secondary,
 .skip-link,
 .comfort-form legend {
   font-family: var(--font-hud);

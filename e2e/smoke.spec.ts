@@ -56,6 +56,10 @@ test("inline preview renders and explains why VR is unavailable", async ({ page 
   // With no headset there is still something to press, and it says it is emulated.
   await expect(page.getByRole("link", { name: "Try emulator" })).toHaveAttribute("href", /emulate=quest3/);
   await expect(page.getByRole("button", { name: "Copy Quest link" })).toBeEnabled();
+  // Every control, link or button, wears the display font.
+  for (const control of await page.locator("button, .secondary").all()) {
+    await expect(control).toHaveCSS("font-family", /Oxanium Variable/);
+  }
   // It names where real VR works and links browser support.
   await expect(page.locator("#xr-devices")).toContainText("Meta Quest Browser");
   await expect(page.getByRole("link", { name: /Which browsers have WebXR/ })).toHaveAttribute("href", /developer\.mozilla\.org/);
