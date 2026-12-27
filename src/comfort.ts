@@ -44,7 +44,7 @@ export function snapTurn(
     return { deltaYaw: 0, state: { armed: Math.abs(axisX) < SNAP_RELEASE } };
   }
   if (Math.abs(axisX) < SNAP_TRIGGER) return { deltaYaw: 0, state };
-  const deltaYaw = -Math.sign(axisX) * (angleDeg * Math.PI) / 180;
+  const deltaYaw = (-Math.sign(axisX) * (angleDeg * Math.PI)) / 180;
   return { deltaYaw, state: { armed: false } };
 }
 

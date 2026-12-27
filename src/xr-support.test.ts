@@ -32,11 +32,18 @@ describe("detectXr", () => {
   });
 
   it("treats a throwing runtime as unsupported", async () => {
-    expect(await detectXr({ isSecureContext: true, xr: xr(new Error("blocked")) })).toBe("unsupported");
+    expect(await detectXr({ isSecureContext: true, xr: xr(new Error("blocked")) })).toBe(
+      "unsupported",
+    );
   });
 
   it("has a label for every state", () => {
-    expect(Object.keys(BUTTON_LABEL).sort()).toEqual(["insecure", "no-webxr", "supported", "unsupported"]);
+    expect(Object.keys(BUTTON_LABEL).sort()).toEqual([
+      "insecure",
+      "no-webxr",
+      "supported",
+      "unsupported",
+    ]);
   });
 });
 
@@ -58,7 +65,15 @@ describe("prefersTouch", () => {
   const desktop = { coarse: false, anyCoarse: false, hoverNone: false, maxTouchPoints: 0 };
 
   it("uses the finger wording when the main pointer is coarse", () => {
-    expect(prefersTouch({ ...desktop, coarse: true, anyCoarse: true, hoverNone: true, maxTouchPoints: 5 })).toBe(true);
+    expect(
+      prefersTouch({
+        ...desktop,
+        coarse: true,
+        anyCoarse: true,
+        hoverNone: true,
+        maxTouchPoints: 5,
+      }),
+    ).toBe(true);
   });
 
   it("treats a touch screen that cannot hover as a phone even if the pointer reports fine", () => {
@@ -101,7 +116,9 @@ describe("headset and emulator links", () => {
   });
 
   it("adds the emulator opt-in", () => {
-    expect(emulatorUrl("https://example.test/?a=1#x")).toBe("https://example.test/?a=1&emulate=quest3");
+    expect(emulatorUrl("https://example.test/?a=1#x")).toBe(
+      "https://example.test/?a=1&emulate=quest3",
+    );
     expect(emulationTarget(new URL(emulatorUrl("https://example.test/")).search)).toBe("quest3");
   });
 });

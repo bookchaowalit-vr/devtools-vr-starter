@@ -12,11 +12,7 @@
     "indentStyle": "space",
     "indentWidth": 2,
     "lineWidth": 100,
-    "includes": [
-      "**",
-      "!e2e/smoke.spec.ts",
-      "!src/main.ts"
-    ]
+    "includes": ["**", "!e2e/smoke.spec.ts", "!src/main.ts"]
   },
   "linter": {
     "rules": {

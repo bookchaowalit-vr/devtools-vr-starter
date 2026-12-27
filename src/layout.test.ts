@@ -21,7 +21,8 @@ describe("scene layout", () => {
   it("marks teleport spots only where a teleport works, from either start and from every other spot", () => {
     expect(TELEPORT_SPOTS.length).toBeGreaterThan(0);
     for (const spot of TELEPORT_SPOTS) {
-      for (const from of [...START_POINTS, ...TELEPORT_SPOTS]) expect(isOpenSpot(spot, from)).toBe(true);
+      for (const from of [...START_POINTS, ...TELEPORT_SPOTS])
+        expect(isOpenSpot(spot, from)).toBe(true);
     }
   });
 

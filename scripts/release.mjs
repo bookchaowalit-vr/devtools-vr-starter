@@ -35,14 +35,17 @@ function describeBuild(commit) {
 
   return {
     commit,
-    sha256: Object.fromEntries(files.map((file) => [file, sha256(readFileSync(join(outputDir, file)))])),
+    sha256: Object.fromEntries(
+      files.map((file) => [file, sha256(readFileSync(join(outputDir, file)))]),
+    ),
   };
 }
 
 async function readServedFile(base, pathname) {
   const stagingHost = /^devtools-vr-starter-[a-z0-9]+-chaowalit-greepokes-projects\.vercel\.app$/;
   const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
-  const protectedVercelOrigin = base.protocol === "https:" && !base.port && stagingHost.test(base.hostname);
+  const protectedVercelOrigin =
+    base.protocol === "https:" && !base.port && stagingHost.test(base.hostname);
   const response = await fetch(new URL(pathname, base), {
     cache: "no-store",
     headers: bypass && protectedVercelOrigin ? { "x-vercel-protection-bypass": bypass } : {},
@@ -53,10 +56,12 @@ async function readServedFile(base, pathname) {
   return response;
 }
 
-const [command, requestedCommit = process.env.WEBXR_RELEASE_COMMIT, deploymentUrl] = process.argv.slice(2);
+const [command, requestedCommit = process.env.WEBXR_RELEASE_COMMIT, deploymentUrl] =
+  process.argv.slice(2);
 if (command === "write") {
   if (requestedCommit !== undefined) {
-    if (!gitCommit.test(requestedCommit)) throw new Error("WEBXR_RELEASE_COMMIT must be a full Git commit SHA.");
+    if (!gitCommit.test(requestedCommit))
+      throw new Error("WEBXR_RELEASE_COMMIT must be a full Git commit SHA.");
     verifyCheckout(requestedCommit);
   }
   const manifest = describeBuild(requestedCommit ?? null);
@@ -74,14 +79,18 @@ if (command === "write") {
   if (deploymentUrl !== undefined) {
     const base = new URL(deploymentUrl);
     const response = await readServedFile(base, `/${manifestFile}`);
-    if (base.protocol === "https:" && !/(?:^|,)\s*no-store\s*(?:,|$)/i.test(response.headers.get("cache-control") ?? "")) {
+    if (
+      base.protocol === "https:" &&
+      !/(?:^|,)\s*no-store\s*(?:,|$)/i.test(response.headers.get("cache-control") ?? "")
+    ) {
       throw new Error("The hosted release.json response must have Cache-Control: no-store.");
     }
-    if (await response.text() !== expectedManifest) {
+    if ((await response.text()) !== expectedManifest) {
       throw new Error("Hosted release.json does not match the local build.");
     }
     for (const [file, digest] of Object.entries(expected.sha256)) {
-      const pathname = file === "index.html" ? "/" : `/${file.split("/").map(encodeURIComponent).join("/")}`;
+      const pathname =
+        file === "index.html" ? "/" : `/${file.split("/").map(encodeURIComponent).join("/")}`;
       const asset = await readServedFile(base, pathname);
       if (sha256(Buffer.from(await asset.arrayBuffer())) !== digest) {
         throw new Error(`The served bytes for ${pathname} do not match the local build.`);
@@ -89,7 +98,9 @@ if (command === "write") {
     }
   }
 
-  console.log(`Verified ${requestedCommit} and ${Object.keys(expected.sha256).length} files${deploymentUrl !== undefined ? " over HTTP" : ""}.`);
+  console.log(
+    `Verified ${requestedCommit} and ${Object.keys(expected.sha256).length} files${deploymentUrl !== undefined ? " over HTTP" : ""}.`,
+  );
 } else {
   throw new Error("Expected write or verify [commit] [deployment URL].");
 }

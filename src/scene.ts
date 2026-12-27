@@ -11,7 +11,14 @@ import {
   snapTurn,
 } from "./comfort";
 import { isClick, keyRotation } from "./inline-keys";
-import { GRABBABLES, type GrabbableShape, OBJECT_SIZE, PLAY_AREA, STAND, TELEPORT_SPOTS } from "./layout";
+import {
+  GRABBABLES,
+  type GrabbableShape,
+  OBJECT_SIZE,
+  PLAY_AREA,
+  STAND,
+  TELEPORT_SPOTS,
+} from "./layout";
 const EYE_HEIGHT_INLINE = 1.6;
 const FADE_MS = 150;
 
@@ -44,7 +51,12 @@ export function createScene(container: HTMLElement): StarterScene {
   // The rig moves for teleport and turns; the camera inside it is driven by the headset.
   const rig = new THREE.Group();
   scene.add(rig);
-  const camera = new THREE.PerspectiveCamera(70, container.clientWidth / container.clientHeight, 0.05, 100);
+  const camera = new THREE.PerspectiveCamera(
+    70,
+    container.clientWidth / container.clientHeight,
+    0.05,
+    100,
+  );
   camera.position.set(0, EYE_HEIGHT_INLINE, 2.5);
   rig.add(camera);
 
@@ -76,7 +88,12 @@ export function createScene(container: HTMLElement): StarterScene {
 
   // Faint rings mark good teleport spots (any open floor inside the edge works). Not raycast targets.
   const spotGeometry = new THREE.RingGeometry(0.28, 0.34, 40).rotateX(-Math.PI / 2);
-  const spotMaterial = new THREE.MeshBasicMaterial({ color: 0x7fd1ff, transparent: true, opacity: 0.4, depthWrite: false });
+  const spotMaterial = new THREE.MeshBasicMaterial({
+    color: 0x7fd1ff,
+    transparent: true,
+    opacity: 0.4,
+    depthWrite: false,
+  });
   for (const spot of TELEPORT_SPOTS) {
     const ring = new THREE.Mesh(spotGeometry, spotMaterial);
     ring.position.set(spot.x, 0.006, spot.z);
@@ -112,7 +129,13 @@ export function createScene(container: HTMLElement): StarterScene {
   // Fade sphere for teleports and session changes: no hard cuts (comfort rule).
   const fade = new THREE.Mesh(
     new THREE.SphereGeometry(0.3, 16, 8),
-    new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide, transparent: true, opacity: 0, depthTest: false }),
+    new THREE.MeshBasicMaterial({
+      color: 0x000000,
+      side: THREE.BackSide,
+      transparent: true,
+      opacity: 0,
+      depthTest: false,
+    }),
   );
   fade.renderOrder = 999;
   camera.add(fade);
@@ -152,7 +175,10 @@ export function createScene(container: HTMLElement): StarterScene {
   for (const index of [0, 1]) {
     const controller = renderer.xr.getController(index);
     const ray = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -1)]),
+      new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0, 0, -1),
+      ]),
       new THREE.LineBasicMaterial({ color: 0xffffff }),
     );
     ray.scale.z = 4;
@@ -250,7 +276,10 @@ export function createScene(container: HTMLElement): StarterScene {
     if (!down || !event.isPrimary || !inlineControls.enabled || renderer.xr.isPresenting) return;
     if (!isClick(down, { x: event.clientX, y: event.clientY })) return;
     const rect = canvas.getBoundingClientRect();
-    pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+    pointer.set(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      -((event.clientY - rect.top) / rect.height) * 2 + 1,
+    );
     inlineSelect(pointer);
   });
 
@@ -303,7 +332,8 @@ export function createScene(container: HTMLElement): StarterScene {
 
   // The stage also changes size when the footer's <details> open, not only on window resize.
   new ResizeObserver(() => {
-    if (renderer.xr.isPresenting || container.clientWidth === 0 || container.clientHeight === 0) return;
+    if (renderer.xr.isPresenting || container.clientWidth === 0 || container.clientHeight === 0)
+      return;
     camera.aspect = container.clientWidth / container.clientHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(container.clientWidth, container.clientHeight, false);
@@ -315,14 +345,19 @@ export function createScene(container: HTMLElement): StarterScene {
       for (const source of session.inputSources) {
         const axes = source.gamepad?.axes;
         if (!axes || axes.length < 4 || comfort.turnMode !== "snap") continue;
-        const result = snapTurn(axes[2] ?? 0, turnState.get(source) ?? { armed: true }, comfort.snapAngleDeg);
+        const result = snapTurn(
+          axes[2] ?? 0,
+          turnState.get(source) ?? { armed: true },
+          comfort.snapAngleDeg,
+        );
         turnState.set(source, result.state);
         if (result.deltaYaw !== 0) turnRig(result.deltaYaw);
       }
       for (const controller of controllers) {
         const marker = controller.userData.marker as THREE.Mesh;
         // three.js hides a controller that lost tracking; its last pose must not drive the marker.
-        const point = holder === controller || !controller.visible ? null : teleportTarget(controller);
+        const point =
+          holder === controller || !controller.visible ? null : teleportTarget(controller);
         marker.visible = point !== null;
         if (point) marker.position.copy(point);
       }
