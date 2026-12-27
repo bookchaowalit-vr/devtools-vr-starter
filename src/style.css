@@ -193,6 +193,22 @@ button:disabled {
   speak: never;
 }
 
+/* Until the page knows whether there is a headset, keep the room that most visitors (no headset) will need: the bar must
+   not grow under a finger, and the scene above it must not shrink. main.ts sets data-xr-availability. */
+:root:not([data-xr-availability], [data-xr="error"]) :is(#try-emulator, #copy-link, #xr-devices) {
+  visibility: hidden;
+}
+
+:root:not([data-xr-availability], [data-xr="error"]) .status {
+  min-height: 2lh;
+}
+
+@media (max-width: 640px) {
+  :root:not([data-xr-availability], [data-xr="error"]) .status {
+    min-height: 5lh;
+  }
+}
+
 .comfort[open] {
   flex-basis: 100%;
 }

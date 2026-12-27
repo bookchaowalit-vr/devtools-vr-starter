@@ -1,7 +1,6 @@
 import "./style.css";
 import type { ComfortSettings } from "./comfort";
 import { browserStorage, loadComfort, sanitizeComfort, saveComfort } from "./comfort-settings";
-import { createScene } from "./scene";
 import {
   BUTTON_LABEL,
   describeXrError,
@@ -69,12 +68,8 @@ function bindComfortForm(form: HTMLFormElement, apply: (settings: ComfortSetting
 function showNoHeadsetActions(emulated: boolean) {
   // Never imply that real VR works here: the emulator link says it is emulated,
   // and the copy button hands the plain URL to a headset.
-  if (!emulated) {
-    tryEmulator.href = emulatorUrl(location.href);
-    tryEmulator.hidden = false;
-  }
-  copyLink.hidden = false;
-  devicesNote.hidden = false;
+  if (emulated) tryEmulator.hidden = true;
+  else tryEmulator.href = emulatorUrl(location.href);
   copyLink.addEventListener("click", async () => {
     const url = headsetUrl(location.href);
     try {
@@ -116,22 +111,28 @@ async function start() {
   const target = emulationTarget(location.search);
   if (target) await installEmulator(target);
 
-  const starter = createScene(stage);
-  bindComfortForm(comfortForm, (settings) => starter.setComfort(settings));
-  root.dataset.xr = "inline";
-
+  // three.js is most of the download: say what this device can do first, and load the scene meanwhile.
+  const scene = import("./scene");
+  scene.catch(() => undefined); // awaited below, where a failure is told
   const availability = await detectXr({ isSecureContext: window.isSecureContext, xr: navigator.xr });
   root.dataset.xrAvailability = availability;
   const vrButton = button;
   vrButton.textContent = BUTTON_LABEL[availability];
-  vrButton.disabled = availability !== "supported";
   if (availability === "supported") {
-    setStatus(target ? "Emulated headset ready (no real VR on this device)." : "Headset ready.");
+    for (const extra of [tryEmulator, copyLink, devicesNote]) extra.hidden = true;
   } else {
     // A phone or tablet has no mouse or arrow keys: say a finger drag looks around.
     showPreviewHelp();
     showNoHeadsetActions(target !== null);
   }
+
+  const { createScene } = await scene;
+  const starter = createScene(stage);
+  bindComfortForm(comfortForm, (settings) => starter.setComfort(settings));
+  root.dataset.xr = "inline";
+  // Enter VR needs the scene, so it opens only now.
+  vrButton.disabled = availability !== "supported";
+  if (availability === "supported") setStatus(target ? "Emulated headset ready (no real VR on this device)." : "Headset ready.");
 
   let session: XRSession | null = null;
   let starting = false;
