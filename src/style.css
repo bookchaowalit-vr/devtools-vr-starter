@@ -193,36 +193,28 @@ button:disabled {
   speak: never;
 }
 
-/* Until the page knows whether there is a headset, keep the room that most visitors (no headset) will need: the bar must
-   not grow under a finger, and the scene above it must not shrink. main.ts sets data-xr-availability. */
-:root:not([data-xr-availability], [data-xr="error"]) :is(#try-emulator, #copy-link, #xr-devices) {
+/* Until the page knows whether there is a headset (main.ts sets data-xr-availability), the bar has the size it gets
+   without one, which is what most visitors have: it must not grow under a finger or shrink the scene above it. The
+   buttons are there but not shown, and the label and the help text to come take their room unseen. */
+:root:not([data-xr-availability]) :is(#try-emulator, #copy-link) {
   visibility: hidden;
 }
 
-/* As wide as the label that most visitors will get, so the row does not break differently then. */
-:root:not([data-xr-availability], [data-xr="error"]) #enter-vr::after {
+:root:not([data-xr-availability]) #enter-vr::after {
   content: "VR not available on this device";
   display: block;
   height: 0;
   visibility: hidden;
 }
 
-/* The help is longer than "Loading the scene…" and comes with the scene. */
-:root:not([data-xr]) .status {
-  min-height: 2lh;
+:root:not([data-xr-availability], [data-xr="error"]) .status {
+  display: grid;
 }
 
-/* Here it shares the row with the buttons and takes four lines. */
-@media (min-width: 890px) and (max-width: 1240px) {
-  :root:not([data-xr]) .status {
-    min-height: 4lh;
-  }
-}
-
-@media (max-width: 640px) {
-  :root:not([data-xr]) .status {
-    min-height: 5lh;
-  }
+:root:not([data-xr-availability], [data-xr="error"]) .status::after {
+  content: "Showing the 3D preview. Drag or use the arrow keys to look around. Click an object to pick it up, click again to drop it, click the floor to move there (the rings mark good spots).";
+  grid-area: 1 / 1;
+  visibility: hidden;
 }
 
 .comfort[open] {
