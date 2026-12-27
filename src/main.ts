@@ -70,16 +70,18 @@ function showNoHeadsetActions(emulated: boolean) {
   // and the copy button hands the plain URL to a headset.
   if (emulated) tryEmulator.hidden = true;
   else tryEmulator.href = emulatorUrl(location.href);
-  copyLink.addEventListener("click", async () => {
-    const url = headsetUrl(location.href);
-    try {
-      await navigator.clipboard.writeText(url);
-      setStatus(`Link copied. Open ${url} in the Quest Browser and press Enter VR.`);
-    } catch {
-      setStatus(`Open ${url} in the Quest Browser and press Enter VR.`);
-    }
-  });
 }
+
+// Works whatever happens to the scene.
+copyLink.addEventListener("click", async () => {
+  const url = headsetUrl(location.href);
+  try {
+    await navigator.clipboard.writeText(url);
+    setStatus(`Link copied. Open ${url} in the Quest Browser and press Enter VR.`);
+  } catch {
+    setStatus(`Open ${url} in the Quest Browser and press Enter VR.`);
+  }
+});
 
 function touchFirst(): boolean {
   return prefersTouch({
@@ -121,8 +123,6 @@ async function start() {
   if (availability === "supported") {
     for (const extra of [tryEmulator, copyLink, devicesNote]) extra.hidden = true;
   } else {
-    // A phone or tablet has no mouse or arrow keys: say a finger drag looks around.
-    showPreviewHelp();
     showNoHeadsetActions(target !== null);
   }
 
@@ -133,6 +133,8 @@ async function start() {
   // Enter VR needs the scene, so it opens only now.
   vrButton.disabled = availability !== "supported";
   if (availability === "supported") setStatus(target ? "Emulated headset ready (no real VR on this device)." : "Headset ready.");
+  // A phone or tablet has no mouse or arrow keys: say a finger drag looks around.
+  else showPreviewHelp();
 
   let session: XRSession | null = null;
   let starting = false;

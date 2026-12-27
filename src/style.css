@@ -199,12 +199,21 @@ button:disabled {
   visibility: hidden;
 }
 
-:root:not([data-xr-availability], [data-xr="error"]) .status {
+/* As wide as the label that most visitors will get, so the row does not break differently then. */
+:root:not([data-xr-availability], [data-xr="error"]) #enter-vr::after {
+  content: "VR not available on this device";
+  display: block;
+  height: 0;
+  visibility: hidden;
+}
+
+/* The help is longer than "Loading the scene…" and comes with the scene. */
+:root:not([data-xr]) .status {
   min-height: 2lh;
 }
 
 @media (max-width: 640px) {
-  :root:not([data-xr-availability], [data-xr="error"]) .status {
+  :root:not([data-xr]) .status {
     min-height: 5lh;
   }
 }
