@@ -36,10 +36,13 @@ const SPOT_RADIUS = 3;
  * play area works, but these are always valid: inside the edge, clear of the stands, and each one within
  * teleport range of every other spot and of both start positions.
  */
-export const TELEPORT_SPOTS: readonly { x: number; z: number }[] = Array.from({ length: 6 }, (_, index) => {
-  const angle = (index * Math.PI) / 3;
-  return { x: round(SPOT_RADIUS * Math.cos(angle)), z: round(SPOT_RADIUS * Math.sin(angle)) };
-});
+export const TELEPORT_SPOTS: readonly { x: number; z: number }[] = Array.from(
+  { length: 6 },
+  (_, index) => {
+    const angle = (index * Math.PI) / 3;
+    return { x: round(SPOT_RADIUS * Math.cos(angle)), z: round(SPOT_RADIUS * Math.sin(angle)) };
+  },
+);
 
 /** Where the head starts: (0, 2) in a headset session, the orbit centre (0, 0) in the preview. */
 export const START_POINTS: readonly { x: number; z: number }[] = [
@@ -48,9 +51,18 @@ export const START_POINTS: readonly { x: number; z: number }[] = [
 ];
 
 /** True when a floor point is a teleport target from `from` and not under or touching a stand. */
-export function isOpenSpot(spot: { x: number; z: number }, from: { x: number; z: number }): boolean {
-  const onFloor = isValidTeleportTarget({ x: spot.x, y: 0, z: spot.z, normalY: 1 }, from, PLAY_AREA);
-  const clear = GRABBABLES.every((stand) => Math.hypot(spot.x - stand.x, spot.z - stand.z) > STAND.width);
+export function isOpenSpot(
+  spot: { x: number; z: number },
+  from: { x: number; z: number },
+): boolean {
+  const onFloor = isValidTeleportTarget(
+    { x: spot.x, y: 0, z: spot.z, normalY: 1 },
+    from,
+    PLAY_AREA,
+  );
+  const clear = GRABBABLES.every(
+    (stand) => Math.hypot(spot.x - stand.x, spot.z - stand.z) > STAND.width,
+  );
   return onFloor && clear;
 }
 

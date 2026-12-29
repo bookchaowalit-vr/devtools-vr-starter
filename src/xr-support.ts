@@ -59,7 +59,8 @@ export function emulationTarget(search: string): "quest2" | "quest3" | null {
  * text goes to the console, not the page.
  */
 export function describeXrError(error: unknown): string {
-  const name = typeof error === "object" && error !== null && "name" in error ? String(error.name) : "";
+  const name =
+    typeof error === "object" && error !== null && "name" in error ? String(error.name) : "";
   if (name === "NotAllowedError" || name === "SecurityError") {
     return "Could not start VR: the browser blocked it. Allow VR in the headset browser's site settings, then press Enter VR again.";
   }

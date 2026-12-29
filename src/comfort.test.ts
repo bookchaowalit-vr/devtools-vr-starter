@@ -54,11 +54,19 @@ describe("isValidTeleportTarget", () => {
   it("rejects points outside the play area or too far away", () => {
     expect(isValidTeleportTarget({ x: 6, y: 0, z: 0, normalY: 1 }, origin, bounds)).toBe(false);
     const far = { minX: -50, maxX: 50, minZ: -50, maxZ: 50 };
-    expect(isValidTeleportTarget({ x: MAX_TELEPORT_DISTANCE + 0.1, y: 0, z: 0, normalY: 1 }, origin, far)).toBe(false);
+    expect(
+      isValidTeleportTarget(
+        { x: MAX_TELEPORT_DISTANCE + 0.1, y: 0, z: 0, normalY: 1 },
+        origin,
+        far,
+      ),
+    ).toBe(false);
   });
 
   it("rejects non-finite hits", () => {
-    expect(isValidTeleportTarget({ x: Number.NaN, y: 0, z: 0, normalY: 1 }, origin, bounds)).toBe(false);
+    expect(isValidTeleportTarget({ x: Number.NaN, y: 0, z: 0, normalY: 1 }, origin, bounds)).toBe(
+      false,
+    );
   });
 });
 
@@ -69,7 +77,9 @@ describe("vignetteStrength", () => {
   });
 
   it("grows with speed and is capped at 1", () => {
-    expect(vignetteStrength(DEFAULT_COMFORT, 1)).toBeGreaterThan(vignetteStrength(DEFAULT_COMFORT, 0.5));
+    expect(vignetteStrength(DEFAULT_COMFORT, 1)).toBeGreaterThan(
+      vignetteStrength(DEFAULT_COMFORT, 0.5),
+    );
     expect(vignetteStrength(DEFAULT_COMFORT, 100)).toBe(1);
   });
 });
@@ -77,6 +87,8 @@ describe("vignetteStrength", () => {
 describe("rigHeightOffset", () => {
   it("raises the rig only in seated mode", () => {
     expect(rigHeightOffset(DEFAULT_COMFORT)).toBe(0);
-    expect(rigHeightOffset({ ...DEFAULT_COMFORT, seated: true })).toBe(DEFAULT_COMFORT.seatedHeightOffset);
+    expect(rigHeightOffset({ ...DEFAULT_COMFORT, seated: true })).toBe(
+      DEFAULT_COMFORT.seatedHeightOffset,
+    );
   });
 });

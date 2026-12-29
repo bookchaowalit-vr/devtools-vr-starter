@@ -36,7 +36,10 @@ export function loadComfort(storage: StorageLike | null | undefined): ComfortSet
 }
 
 /** Returns false when the choice could not be stored; the session still uses it. */
-export function saveComfort(storage: StorageLike | null | undefined, settings: ComfortSettings): boolean {
+export function saveComfort(
+  storage: StorageLike | null | undefined,
+  settings: ComfortSettings,
+): boolean {
   if (!storage) return false;
   const choice: ComfortChoice = {
     snapAngleDeg: settings.snapAngleDeg,
