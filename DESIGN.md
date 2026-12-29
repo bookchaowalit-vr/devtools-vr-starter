@@ -9,6 +9,9 @@ Titles, buttons and labels use **Oxanium** (self-hosted from `@fontsource-variab
 by Vite, no third-party request); body text stays `system-ui`. Square HUD-plate buttons. The 3D scene's
 own colours are unchanged.
 
+The not-found page (`public/404.html`) is served without the bundle, so it repeats these colours and brackets
+and loads its own copy of the Oxanium file from `public/fonts/`. Change both together.
+
 ## 2D shell (landing bar, Enter VR button, status line)
 
 Follows the ADR-0007 design floor: `lang` set, visible focus ring
