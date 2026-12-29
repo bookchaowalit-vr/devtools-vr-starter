@@ -4,19 +4,30 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Page not found — VR Starter</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <style>
-      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #10141c; color: #eef2f8; font-family: system-ui, "Noto Sans", sans-serif; line-height: 1.5; }
-      main { max-width: 32rem; padding: 24px; }
-      h1 { font-size: 1.75rem; margin: 0 0 12px; }
-      p { color: #b9c3d6; margin: 0 0 20px; }
-      a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 14px; border-radius: 8px; background: #f2a541; color: #1a1206; font-weight: 600; text-decoration: none; }
-      .skip-link { position: absolute; left: 16px; top: -60px; }
-      .skip-link:focus { top: 8px; }
-      a:focus-visible { outline: 3px solid #7fd1ff; outline-offset: 2px; }
+      /* The colours, font and HUD brackets of src/style.css: this file is served as it is, without the bundle. */
+      @font-face { font-family: "Oxanium Variable"; src: url("/fonts/oxanium-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+      *, *::before, *::after { box-sizing: border-box; }
+      :root { color-scheme: dark; --accent: #5ce1f0; }
+      body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: auto 1fr; background: #0d0b2a; color: #eef0ff; font-family: system-ui, "Noto Sans", sans-serif; line-height: 1.6; }
+      .bar { padding: 12px 16px; background: #17134a; border-bottom: 1px solid var(--accent); font-family: "Oxanium Variable", system-ui, sans-serif; font-size: 1.5rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+      main { position: relative; display: grid; place-content: center; justify-items: start; gap: 12px; padding: 48px 40px; }
+      main:focus { outline: 3px solid #f2a541; outline-offset: -6px; }
+      main::after { content: ""; position: absolute; inset: 12px; pointer-events: none; --l: linear-gradient(var(--accent), var(--accent)); background: var(--l) top left / 28px 2px no-repeat, var(--l) top left / 2px 28px no-repeat, var(--l) top right / 28px 2px no-repeat, var(--l) top right / 2px 28px no-repeat, var(--l) bottom left / 28px 2px no-repeat, var(--l) bottom left / 2px 28px no-repeat, var(--l) bottom right / 28px 2px no-repeat, var(--l) bottom right / 2px 28px no-repeat; }
+      h1 { margin: 0; font-family: "Oxanium Variable", system-ui, sans-serif; font-size: 1.75rem; line-height: 1.3; letter-spacing: 0.02em; }
+      p { margin: 0 0 8px; max-width: 32rem; color: #bcc2f0; }
+      main a, .skip-link { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 2px; background: var(--accent); color: #0a0826; font-family: "Oxanium Variable", system-ui, sans-serif; font-weight: 600; letter-spacing: 0.02em; text-decoration: none; }
+      main a:hover { background: #8ef2fb; }
+      main a:active { background: #3cc7d8; }
+      .skip-link { position: absolute; left: 16px; top: 8px; z-index: 1; }
+      .skip-link:not(:focus) { transform: translateY(-200%); }
+      a:focus-visible { outline: 3px solid #f2a541; outline-offset: 2px; }
     </style>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    <header class="bar">VR Starter</header>
     <main id="main" tabindex="-1">
       <h1>Page not found</h1>
       <p>This address does not exist on VR Starter.</p>
