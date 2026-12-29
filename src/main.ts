@@ -70,12 +70,8 @@ function bindComfortForm(form: HTMLFormElement, apply: (settings: ComfortSetting
 function showNoHeadsetActions(emulated: boolean) {
   // Never imply that real VR works here: the emulator link says it is emulated,
   // and the copy button hands the plain URL to a headset.
-  if (!emulated) {
-    tryEmulator.href = emulatorUrl(location.href);
-    tryEmulator.hidden = false;
-  }
-  copyLink.hidden = false;
-  devicesNote.hidden = false;
+  if (emulated) tryEmulator.hidden = true;
+  else tryEmulator.href = emulatorUrl(location.href);
   copyLink.addEventListener("click", async () => {
     const url = headsetUrl(location.href);
     try {
@@ -127,6 +123,7 @@ async function start() {
   vrButton.textContent = BUTTON_LABEL[availability];
   vrButton.disabled = availability !== "supported";
   if (availability === "supported") {
+    for (const extra of [tryEmulator, copyLink, devicesNote]) extra.hidden = true;
     setStatus(target ? "Emulated headset ready (no real VR on this device)." : "Headset ready.");
   } else {
     // A phone or tablet has no mouse or arrow keys: say a finger drag looks around.
