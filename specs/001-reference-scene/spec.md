@@ -10,7 +10,7 @@ Written on 2026-12-31 from the code and its tests. It records what the starter d
 | AC-04 | Given a thumbstick push past the threshold (0.7), when it is held, then the view turns once and not again until the stick returns near centre | `src/comfort.test.ts` "snapTurn" |
 | AC-05 | Given a comfort choice, when the page reloads, then the choice is kept if the browser could save it; each damaged field falls back to its default | `e2e/smoke.spec.ts` "comfort settings persist across reloads"; `src/comfort-settings.test.ts` |
 | AC-06 | Given the emulated Quest 3, when Enter VR is used, then an immersive session starts and can be left again | `e2e/smoke.spec.ts` "emulated Quest 3 enters and exits an immersive session" |
-| AC-07 | Given a touch device (checked with a Pixel 7 profile), when the page opens, then the help speaks of dragging with a finger | `e2e/smoke.spec.ts` "the preview says to drag with a finger" |
+| AC-07 | Given a phone whose main pointer is touch (checked with a Pixel 7 profile), when the page opens, then the help speaks of dragging with a finger | `e2e/smoke.spec.ts` "the preview says to drag with a finger" |
 | AC-08 | Given a production build, when it is served, then `/release.json` lists the files served, and the commit when the release build was given one | `e2e/smoke.spec.ts` "the release manifest identifies the files served by the production build" |
 
 ## Not covered
